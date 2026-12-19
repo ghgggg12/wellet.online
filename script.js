@@ -6,7 +6,7 @@ const translations = {
   },
   en: {
     aka:   "a.k.a. ZAZOR",
-    proof: "Proofreader Lunar Client",
+    proof: "Lead Proofreader Lunar Client",
     info:  "Learning GLua, HTML, CSS and TS."
   },
   de: {

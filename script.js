@@ -51,20 +51,31 @@
   const profileCard = $(".profile");
 
   if (profileCard && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    let pointerFrame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
     profileCard.addEventListener("pointermove", (event) => {
-      profileCard.classList.remove("is-pointer-returning");
-      const bounds = profileCard.getBoundingClientRect();
-      const x = event.clientX - bounds.left;
-      const y = event.clientY - bounds.top;
-      profileCard.style.setProperty("--pointer-x", `${x}px`);
-      profileCard.style.setProperty("--pointer-y", `${y}px`);
-    });
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (pointerFrame) return;
+      pointerFrame = window.requestAnimationFrame(() => {
+        pointerFrame = 0;
+        profileCard.classList.remove("is-pointer-returning");
+        const bounds = profileCard.getBoundingClientRect();
+        profileCard.style.setProperty("--pointer-x", `${pointerX - bounds.left}px`);
+        profileCard.style.setProperty("--pointer-y", `${pointerY - bounds.top}px`);
+      });
+    }, { passive: true });
 
     profileCard.addEventListener("pointerleave", () => {
+      if (pointerFrame) {
+        window.cancelAnimationFrame(pointerFrame);
+        pointerFrame = 0;
+      }
       profileCard.classList.add("is-pointer-returning");
       profileCard.style.setProperty("--pointer-x", "50%");
       profileCard.style.setProperty("--pointer-y", "50%");
-    });
+    }, { passive: true });
   }
 
   function setLanguage(locale) {

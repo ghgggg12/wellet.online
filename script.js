@@ -1,270 +1,159 @@
-const translations = {
-  ru: {
-    aka:   "он же ZAZOR",
-    proof: "Переводчик Lunar client",
-    info:  "Изучаю GLua, HTML, CSS и TS."
-  },
-  en: {
-    aka:   "a.k.a. ZAZOR",
-    proof: "Lead Proofreader Lunar Client",
-    info:  "Learning GLua, HTML, CSS and TS."
-  },
-  de: {
-    aka:   "a.k.a. ZAZOR",
-    proof: "Übersetzer bei Lunar Client",
-    info:  "Lerne GLua, HTML, CSS und TS."
-  }
-};
+(() => {
+  "use strict";
 
-const state = {
-    currentLanguage: 'en',
-    translatableElements: null,
-    themeIcon: null,
-    langIcon: null,
-    themeBtn: null,
-    langBtn: null
-};
-
-const THEMES = {
-    DARK: 'dark',
-    LIGHT: 'light'
-};
-
-const THEME_ICONS = {
-    [THEMES.DARK]:  'assets/icon/dark.svg',
-    [THEMES.LIGHT]: 'assets/icon/white.svg'
-};
-
-const LANGUAGE_ICONS = {
-    'en': 'assets/icon/us.svg',
-    'ru': 'assets/icon/ru.svg',
-    'de': 'assets/icon/de.svg'
-};
-
-const LANGUAGES = ['en', 'ru', 'de'];
-
-const ANIMATION = {
-    DURATION: 600,
-    EASING: 'cubic-bezier(0.68, -0.55, 0.265, 1.55)',
-    ROTATION: '360deg',
-    SCALE: 1.2,
-    RESET_TRANSITION: 'transform 0.3s ease'
-};
-
-const CSS = {
-    TRANSITION: 'transition',
-    TRANSFORM: 'transform',
-    ROTATE_ZERO: 'rotate(0deg) scale(1)'
-};
-
-(function() {
-    const text = "🤍Wellett info🤍";
-    const TYPING_SPEED = 150;
-    const PAUSE_BEFORE_DELETE = 1000;
-    const PAUSE_BEFORE_TYPE = 500;
-    
-    let index = 0;
-    let isDeleting = 0;
-    let isPaused = 0;
-    let animationId = null;
-    let timeoutId = null;
-    
-    function updateTitle() {
-        if (isPaused) return;
-        
-        if (!isDeleting) {
-            index++;
-            if (index > text.length) {
-                isDeleting = 1;
-                isPaused = 1;
-                timeoutId = setTimeout(() => {
-                    isPaused = 0;
-                    scheduleNextUpdate();
-                }, PAUSE_BEFORE_DELETE);
-                return;
-            }
-        } else {
-            index--;
-            if (index < 1) {
-                isDeleting = 0;
-                index = 0;
-                isPaused = 1;
-                timeoutId = setTimeout(() => {
-                    isPaused = 0;
-                    scheduleNextUpdate();
-                }, PAUSE_BEFORE_TYPE);
-                return;
-            }
-        }
-
-        document.title = text.substring(0, Math.max(index, 1));
-        scheduleNextUpdate();
+  const translations = {
+    en: {
+      eyebrow: "PERSONAL SPACE",
+      aka: "a.k.a. ZAZOR",
+      proof: "Proofreader Lunar Client",
+      info: "Learning GLua, HTML, CSS and JS."
+    },
+    ru: {
+      eyebrow: "ЛИЧНАЯ СТРАНИЦА",
+      aka: "он же ZAZOR",
+      proof: "Переводчик Lunar Client",
+      info: "Изучаю GLua, HTML, CSS и JS."
+    },
+    de: {
+      eyebrow: "PERSÖNLICHE SEITE",
+      aka: "a.k.a. ZAZOR",
+      proof: "Übersetzer bei Lunar Client",
+      info: "Ich lerne GLua, HTML, CSS und JS."
     }
-    
-    function scheduleNextUpdate() {
-        if (timeoutId) {
-            clearTimeout(timeoutId);
-            timeoutId = null;
-        }
-        
-        if (animationId) {
-            cancelAnimationFrame(animationId);
-        }
-        animationId = requestAnimationFrame(() => {
-            timeoutId = setTimeout(updateTitle, TYPING_SPEED);
-        });
+  };
+
+  const languages = {
+    en: { label: "English", flag: "assets/icon/us.svg" },
+    ru: { label: "Русский", flag: "assets/icon/ru.svg" },
+    de: { label: "Deutsch", flag: "assets/icon/de.svg" }
+  };
+
+  const storage = {
+    get(key, fallback) {
+      try { return localStorage.getItem(key) || fallback; }
+      catch (_) { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, value); }
+      catch (_) {}
     }
+  };
 
-    scheduleNextUpdate();
-})();
+  const $ = (selector) => document.querySelector(selector);
+  const languageRoot = $("#language");
+  const languageButton = $("#langBtn");
+  const languageMenu = $("#languageMenu");
+  const languageIcon = $("#langIcon");
+  const languageLabel = $("#languageLabel");
+  const themeButton = $("#themeBtn");
+  const themeIcon = $("#tmIcon");
+  const themeColor = $('meta[name="theme-color"]');
+  const profileCard = $(".profile");
 
-function getElement(id, cache) {
-    if (cache === null) {
-        return document.getElementById(id);
-    }
-    return cache;
-}
-
-function getThemeIcon() {
-    if (state.themeIcon === null) {
-        state.themeIcon = document.getElementById('tmIcon');
-    }
-    return state.themeIcon;
-}
-
-function getLangIcon() {
-    if (state.langIcon === null) {
-        state.langIcon = document.getElementById('langIcon');
-    }
-    return state.langIcon;
-}
-
-function updateIcon(element, src, alt, title) {
-    if (!element) return;
-
-    if (element.src !== src) {
-        element.src = src;
-    }
-    if (alt && element.alt !== alt) {
-        element.alt = alt;
-    }
-    if (title && element.title !== title) {
-        element.title = title;
-    }
-}
-
-function updateLanguageIcon(locale) {
-    const icon = getLangIcon();
-    const src = LANGUAGE_ICONS[locale];
-    if (src) {
-        updateIcon(icon, src, locale.toUpperCase(), locale.toUpperCase());
-    }
-}
-
-function updateThemeIcon(theme) {
-    const icon = getThemeIcon();
-    const src = THEME_ICONS[theme];
-    if (src) {
-        const label = theme.charAt(0).toUpperCase() + theme.slice(1);
-        updateIcon(icon, src, `${label} Theme`, `${label} Theme`);
-    }
-}
-
-function setLanguage(locale) {
-    state.currentLanguage = locale;
-    const langTranslations = translations[locale];
-
-    if (state.translatableElements === null) {
-        state.translatableElements = document.querySelectorAll('[data-i18n]');
-    }
-
-    const elements = state.translatableElements;
-    for (let i = elements.length; i--;) {
-        const element = elements[i];
-        const key = element.getAttribute('data-i18n');
-        const translation = langTranslations[key];
-        if (translation && element.textContent !== translation) {
-            element.textContent = translation;
-        }
-    }
-    
-    document.documentElement.lang = locale;
-    localStorage.setItem('preferred-language', locale);
-    
-    updateLanguageIcon(locale);
-}
-
-function toggleTheme() {
-    const body = document.body;
-    const icon = getThemeIcon();
-
-    if (!icon) {
-        const isDark = body.classList.toggle('dark-theme');
-        localStorage.setItem('theme', isDark ? THEMES.DARK : THEMES.LIGHT);
-        return;
-    }
-
-    icon.style[CSS.TRANSITION] = `transform ${ANIMATION.DURATION}ms ${ANIMATION.EASING}`;
-    icon.style[CSS.TRANSFORM] = `rotate(${ANIMATION.ROTATION}) scale(${ANIMATION.SCALE})`;
-
-    requestAnimationFrame(() => {
-        setTimeout(() => {
-            const isDark = body.classList.toggle('dark-theme');
-            const theme = isDark ? THEMES.DARK : THEMES.LIGHT;
-
-            updateThemeIcon(theme);
-
-            icon.style[CSS.TRANSITION] = ANIMATION.RESET_TRANSITION;
-            icon.style[CSS.TRANSFORM] = CSS.ROTATE_ZERO;
-            
-            localStorage.setItem('theme', theme);
-        }, ANIMATION.DURATION / 2);
+  if (profileCard && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    profileCard.addEventListener("pointermove", (event) => {
+      profileCard.classList.remove("is-pointer-returning");
+      const bounds = profileCard.getBoundingClientRect();
+      const x = event.clientX - bounds.left;
+      const y = event.clientY - bounds.top;
+      profileCard.style.setProperty("--pointer-x", `${x}px`);
+      profileCard.style.setProperty("--pointer-y", `${y}px`);
     });
-}
 
-function toggleLanguage() {
-    const currentIndex = LANGUAGES.indexOf(state.currentLanguage);
-    const nextIndex = (currentIndex + 1) % LANGUAGES.length;
-    setLanguage(LANGUAGES[nextIndex]);
-}
+    profileCard.addEventListener("pointerleave", () => {
+      profileCard.classList.add("is-pointer-returning");
+      profileCard.style.setProperty("--pointer-x", "50%");
+      profileCard.style.setProperty("--pointer-y", "50%");
+    });
+  }
 
-function loadTheme() {
-    const savedTheme = localStorage.getItem('theme') || THEMES.LIGHT;
-    const body = document.body;
+  function setLanguage(locale) {
+    const language = languages[locale] ? locale : "en";
+    const content = translations[language];
 
-    body.classList.toggle('dark-theme', savedTheme === THEMES.DARK);
+    document.documentElement.lang = language;
+    document.querySelectorAll("[data-i18n]").forEach((element) => {
+      const key = element.dataset.i18n;
+      if (Object.prototype.hasOwnProperty.call(content, key)) {
+        element.textContent = content[key];
+      }
+    });
 
-    updateThemeIcon(savedTheme);
-}
+    languageIcon.src = languages[language].flag;
+    languageIcon.alt = "";
+    languageLabel.textContent = languages[language].label;
 
-function loadLanguage() {
-    const savedLanguage = localStorage.getItem('preferred-language');
-    setLanguage(savedLanguage || 'en');
-}
+    document.querySelectorAll(".language-option").forEach((option) => {
+      const selected = option.dataset.language === language;
+      option.setAttribute("aria-checked", String(selected));
+    });
 
-function init() {
-    state.themeBtn = document.getElementById('themeBtn');
-    state.langBtn = document.getElementById('langBtn');
+    storage.set("preferred-language", language);
+  }
 
-    if (state.themeBtn) {
-        state.themeBtn.addEventListener('click', toggleTheme);
+  function closeLanguageMenu({ returnFocus = false } = {}) {
+    languageMenu.hidden = true;
+    languageRoot.classList.remove("is-open");
+    languageButton.setAttribute("aria-expanded", "false");
+    if (returnFocus) languageButton.focus();
+  }
+
+  function toggleLanguageMenu() {
+    const isOpen = !languageMenu.hidden;
+    languageMenu.hidden = isOpen;
+    languageRoot.classList.toggle("is-open", !isOpen);
+    languageButton.setAttribute("aria-expanded", String(!isOpen));
+  }
+
+  function setTheme(theme) {
+    const dark = theme === "dark";
+    document.body.classList.toggle("dark-theme", dark);
+    themeIcon.src = dark ? "assets/icon/white.svg" : "assets/icon/dark.svg";
+    themeButton.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    if (themeColor) themeColor.content = dark ? "#090a16" : "#f3f1ff";
+    storage.set("theme", dark ? "dark" : "light");
+  }
+
+  languageButton.addEventListener("click", toggleLanguageMenu);
+
+  languageMenu.addEventListener("click", (event) => {
+    const option = event.target.closest("[data-language]");
+    if (!option) return;
+    setLanguage(option.dataset.language);
+    closeLanguageMenu();
+    languageButton.focus();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!languageRoot.contains(event.target)) closeLanguageMenu();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !languageMenu.hidden) {
+      closeLanguageMenu({ returnFocus: true });
     }
-    
-    if (state.langBtn) {
-        state.langBtn.addEventListener('click', toggleLanguage);
-    }
+  });
 
-    loadLanguage();
-    loadTheme();
-}
+  themeButton.addEventListener("click", () => {
+    setTheme(document.body.classList.contains("dark-theme") ? "light" : "dark");
+  });
 
-document.addEventListener('DOMContentLoaded', init);
+  setLanguage(storage.get("preferred-language", "en"));
+  setTheme(storage.get("theme", "light") === "dark" ? "dark" : "light");
 
-window.addEventListener('beforeunload', function() {
-    if (window.timeoutId) {
-        clearTimeout(window.timeoutId);
-    }
-    if (window.animationId) {
-        cancelAnimationFrame(window.animationId);
-    }
-});
+  const titleText = "🤍Wellett info🤍";
+  let titleIndex = 0;
+  let deleting = false;
+  let titleTimer;
+  function animateTitle() {
+    titleIndex += deleting ? -1 : 1;
+    document.title = titleText.slice(0, Math.max(1, titleIndex));
+    if (titleIndex >= titleText.length) deleting = true;
+    if (titleIndex <= 0) deleting = false;
+    titleTimer = window.setTimeout(animateTitle, titleIndex === titleText.length ? 1100 : titleIndex === 0 ? 550 : 150);
+  }
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    titleTimer = window.setTimeout(animateTitle, 150);
+  }
+  window.addEventListener("pagehide", () => window.clearTimeout(titleTimer), { once: true });
+})();

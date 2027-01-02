@@ -6,19 +6,19 @@
       eyebrow: "PERSONAL SPACE",
       aka: "a.k.a. ZAZOR",
       proof: "Proofreader Lunar Client",
-      info: "Learning GLua, HTML, CSS and JS."
+      info: "Learning HTML, CSS and TS-JS."
     },
     ru: {
       eyebrow: "ЛИЧНАЯ СТРАНИЦА",
       aka: "он же ZAZOR",
       proof: "Переводчик Lunar Client",
-      info: "Изучаю GLua, HTML, CSS и JS."
+      info: "Изучаю HTML, CSS и TS-JS."
     },
     de: {
       eyebrow: "PERSÖNLICHE SEITE",
       aka: "a.k.a. ZAZOR",
       proof: "Übersetzer bei Lunar Client",
-      info: "Ich lerne GLua, HTML, CSS und JS."
+      info: "Ich lerne HTML, CSS und TS-JS."
     }
   };
 
